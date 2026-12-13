@@ -1,14 +1,15 @@
-<!doctype html>
-<html lang="bg">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Анкети на живо</title>
-  <link rel="stylesheet" href="/css/site.css">
-</head>
-<body>
-  <main>
-    <h1>Платформа за интерактивни анкети на живо и визуализация на резултати</h1>
-  </main>
-</body>
-</html>
+@model List<SurveyRow>
+@{ ViewData["Title"] = "Моите анкети"; }
+<section class="hero">
+  <div><h1>Моите анкети</h1><p>Подгответе въпросите и проследете отговорите на живо.</p>
+    <a class="button light" href="/surveys/new">＋ Създайте анкета</a></div>
+  <div class="hero-chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</section>
+<div class="section-title"><h2>Библиотека</h2><span class="count">@Model.Count</span></div>
+@if (Model.Count == 0) {
+  <div class="empty"><h3>Все още няма анкети</h3><p>Създайте първата си анкета, за да получите код за участие.</p></div>
+} else {
+  <div class="library">@foreach (var s in Model) {
+    <a class="survey-row" href="/surveys/@s.Id"><div><strong>@s.Title</strong><small>Въпроси · @s.Questions &nbsp; / &nbsp; Сесии · @s.Sessions</small></div><b aria-hidden="true">→</b></a>
+  }</div>
+}

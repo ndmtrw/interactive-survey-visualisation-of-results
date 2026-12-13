@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] · SurveyLive</title>
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SurveyLive</a>
+  </nav></header>
+  <main class="wrap">
+    @if (TempData["Notice"] is string notice) { <p class="notice" role="status">@notice</p> }
+    @RenderBody()
+  </main>
+  @await RenderSectionAsync("Scripts", required: false)
+</body></html>

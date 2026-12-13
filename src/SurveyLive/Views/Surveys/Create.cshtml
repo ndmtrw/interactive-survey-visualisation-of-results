@@ -1,0 +1,20 @@
+@model SurveyInput
+@{ ViewData["Title"] = "Нова анкета"; }
+<a href="/" class="back">← Моите анкети</a>
+<h1>Нова анкета</h1>
+<form method="post" asp-action="Create" class="editor">
+  <div asp-validation-summary="All" class="error"></div>
+  <label for="title">Заглавие на анкетата</label>
+  <input id="title" name="Title" value="@Model.Title" maxlength="150" required placeholder="Например: Обратна връзка за урока">
+  <div id="questions">
+  @for (int i = 0; i < Model.Questions.Count; i++) {
+    <fieldset class="panel question"><legend>Въпрос @(i+1)</legend>
+      <label>Текст на въпроса<input name="Questions[@i].Text" value="@Model.Questions[i].Text" maxlength="300" required></label>
+      <label>Варианти за отговор <small>От 2 до 10 варианта, всеки на отделен ред.</small>
+        <textarea name="Questions[@i].Options" rows="3" required>@Model.Questions[i].Options</textarea></label>
+      <button type="button" class="text-btn remove">Премахнете въпроса</button>
+    </fieldset>
+  }</div>
+  <div class="actions"><button type="button" id="add" class="secondary">＋ Добавете въпрос</button><button>Запазете анкетата</button></div>
+</form>
+@section Scripts { <script src="~/js/editor.js" defer></script> }
