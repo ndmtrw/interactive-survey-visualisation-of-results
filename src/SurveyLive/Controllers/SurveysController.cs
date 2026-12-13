@@ -101,4 +101,26 @@ public class SurveysController(SurveyDbContext db, BrowserIdentity browser) : Co
         await tx.CommitAsync();
         return RedirectToAction("Index", "Home");
     }
+
+    [HttpPost("{id:int}/start")]
+    public async Task<IActionResult> Start(int id)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        if (await LockSurvey(id) == null) return NotFound();
+        var session = await db.SurveySessions.FirstOrDefaultAsync(s => s.SurveyId == id && s.IsActive);
+        if (session == null)
+        {
+            session = new SurveySession { SurveyId = id, IsActive = true };
+            db.SurveySessions.Add(session);
+            for (var attempt = 0; ; attempt++)
+            {
+                session.JoinCode = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6");
+                try { await db.SaveChangesAsync(); break; }
+                catch (DbUpdateException e) when (attempt < 5 && e.InnerException is SqlException { Number: 2601 or 2627 })
+                { /* Retry a collision on the unique join code. */ }
+            }
+        }
+        await tx.CommitAsync();
+        return RedirectToAction("Results", "Sessions", new { id = session.Id });
+    }
 }

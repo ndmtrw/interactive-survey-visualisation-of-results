@@ -1,0 +1,21 @@
+@model Participation
+@{ ViewData["Title"] = Model.Survey.Title; }
+<p class="back">Сесия @Model.Session.JoinCode</p><h1>@Model.Survey.Title</h1>
+@if (!Model.Session.IsActive) { <p class="notice">Сесията приключи.</p> }
+else if (Model.Choices.Count == Model.Survey.Questions.Count) { <p class="notice" role="status">Благодарим! Всички ваши отговори са записани.</p> }
+else { <p>Изберете един вариант за всеки въпрос. Можете да изпратите всеки отговор веднъж.</p> }
+@foreach (var q in Model.Survey.Questions) {
+  var answered = Model.Choices.TryGetValue(q.Id, out var selected);
+  <section class="panel"><h2>@q.Position. @q.Text</h2>
+  @if (answered) { <p class="saved">✓ Вашият отговор · @q.Options.Single(o => o.Id == selected).Text</p> }
+  else if (Model.Session.IsActive) {
+    <form method="post" asp-action="Vote" asp-route-code="@Model.Session.JoinCode">
+      <input type="hidden" name="questionId" value="@q.Id">
+      @foreach (var option in q.Options) {
+        <label class="choice"><input type="radio" name="optionId" value="@option.Id" required> @option.Text</label>
+      }
+      <button>Изпратете отговора</button>
+    </form>
+  } else { <p>Няма подаден отговор.</p> }
+  </section>
+}

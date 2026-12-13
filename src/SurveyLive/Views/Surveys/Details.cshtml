@@ -1,7 +1,14 @@
 @model SurveyDetails
-@{ ViewData["Title"] = Model.Survey.Title; }
+@{ ViewData["Title"] = Model.Survey.Title; var active = Model.Sessions.FirstOrDefault(s => s.IsActive); }
 <a href="/" class="back">← Моите анкети</a>
 <h1>@Model.Survey.Title</h1>
+<div class="actions">
+@if (active != null) {
+  <a class="button" href="/sessions/@active.Id/results">Към активната сесия →</a>
+} else {
+  <form method="post" asp-action="Start" asp-route-id="@Model.Survey.Id"><button>Стартирайте сесия →</button></form>
+}
+</div>
 <h2>Въпроси</h2>
 @foreach (var q in Model.Survey.Questions) {
   <section class="panel"><h3>@q.Position. @q.Text</h3><ul>@foreach (var o in q.Options) { <li>@o.Text</li> }</ul></section>
@@ -11,4 +18,9 @@
     <form method="post" asp-action="Rename" asp-route-id="@Model.Survey.Id"><label>Заглавие<input name="title" value="@Model.Survey.Title" maxlength="150" required></label><button class="secondary">Запазете заглавието</button></form>
     <form method="post" asp-action="Delete" asp-route-id="@Model.Survey.Id" onsubmit="return confirm('Да изтриете ли тази чернова и въпросите ѝ?')"><button class="text-btn danger">Изтрийте черновата</button></form>
   </details>
+} else {
+  <h2>Проведени сесии</h2>
+  @foreach (var s in Model.Sessions) {
+    <a class="survey-row" href="/sessions/@s.Id/results"><div><strong>Сесия @s.JoinCode</strong><small>@(s.IsActive ? "Активна" : "Приключена")</small></div><span>Резултати →</span></a>
+  }
 }

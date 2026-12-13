@@ -1,0 +1,19 @@
+@model SessionResults
+@{ var active = Model.Session.IsActive; }
+<div class="session-bar" data-active="@(active ? "true" : "false")">
+  <div><small>@(active ? "Код за участие" : "Код на приключената сесия")</small><strong class="code">@Model.Session.JoinCode</strong></div>
+  @if (active) {
+    <form method="post" asp-action="Close" asp-controller="Sessions" asp-route-id="@Model.Session.Id"><button class="secondary">Приключете сесията</button></form>
+  } else { <span>Приключена</span> }
+</div>
+<h2>Резултати</h2>
+@foreach (var q in Model.Survey.Questions) {
+  var total = q.Options.Sum(o => Model.Counts.GetValueOrDefault(o.Id));
+  <section class="panel"><h3>@q.Position. @q.Text</h3><small>Подадени отговори · @total</small>
+  @foreach (var option in q.Options) {
+    var count = Model.Counts.GetValueOrDefault(option.Id);
+    var percent = total == 0 ? 0 : (int)Math.Round(100.0 * count / total, MidpointRounding.AwayFromZero);
+    <div class="result"><div><strong>@option.Text</strong><span>@count · @percent%</span></div>
+      <div class="track" aria-hidden="true"><i style="width: @(percent)%"></i></div></div>
+  }</section>
+}

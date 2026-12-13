@@ -2,6 +2,8 @@ namespace SurveyLive.Models;
 
 public record SurveyRow(int Id, string Title, int Questions, int Sessions);
 public record SurveyDetails(Survey Survey, List<SurveySession> Sessions);
+public record Participation(SurveySession Session, Survey Survey, Dictionary<int, int> Choices);
+public record SessionResults(SurveySession Session, Survey Survey, Dictionary<int, int> Counts);
 
 public class SurveyInput
 {

@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Участие с код"; }
+<section class="join panel"><h1>Участие с код</h1>
+<p>Въведете шестте цифри от екрана на водещия.</p>
+<form action="/join" method="get">
+<label for="code">Код на сесията</label>
+<input id="code" class="code-input" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus placeholder="000000" autocomplete="off">
+@if (ViewBag.Error != null) { <p class="error" role="alert">@ViewBag.Error</p> }
+<button>Влезте в анкетата →</button></form></section>

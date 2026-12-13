@@ -1,0 +1,5 @@
+@model SessionResults
+@{ ViewData["Title"] = "Резултати"; }
+<a class="back" href="/surveys/@Model.Survey.Id">← Към анкетата</a>
+<h1>@Model.Survey.Title</h1>
+<partial name="_Chart" model="Model" />
