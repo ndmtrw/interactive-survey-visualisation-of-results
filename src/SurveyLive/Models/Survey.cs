@@ -6,6 +6,8 @@ public class Survey
     /// <summary>Уникален идентификатор на анкетата.</summary>
     public int Id { get; set; }
 
+    public string? OwnerId { get; set; }
+
     /// <summary>Заглавие, което позволява на автора да разпознае анкетата.</summary>
     public string Title { get; set; } = "";
 

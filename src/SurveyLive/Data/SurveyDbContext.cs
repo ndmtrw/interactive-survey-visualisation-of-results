@@ -14,6 +14,7 @@ public class SurveyDbContext(DbContextOptions<SurveyDbContext> options) : DbCont
     protected override void OnModelCreating(ModelBuilder model)
     {
         var survey = model.Entity<Survey>();
+        survey.Property(s => s.OwnerId).HasMaxLength(32);
         survey.Property(s => s.Title).IsRequired().HasMaxLength(150);
         survey.HasMany(s => s.Questions).WithOne().HasForeignKey(q => q.SurveyId).OnDelete(DeleteBehavior.NoAction);
         survey.ToTable(t => t.HasCheckConstraint("CK_Surveys_Title", "LEN(LTRIM(RTRIM([Title]))) > 0"));
