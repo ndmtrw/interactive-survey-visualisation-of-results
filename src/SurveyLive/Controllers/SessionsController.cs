@@ -1,13 +1,15 @@
 using System.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SurveyLive.Data;
+using SurveyLive.Hubs;
 using SurveyLive.Models;
 
 namespace SurveyLive.Controllers;
 
-public class SessionsController(SurveyDbContext db, BrowserIdentity browser) : Controller
+public class SessionsController(SurveyDbContext db, BrowserIdentity browser, IHubContext<ResultsHub> hub) : Controller
 {
     private Task<Survey> LoadSurvey(int id) => db.Surveys.AsNoTracking().AsSplitQuery()
         .Include(s => s.Questions.OrderBy(q => q.Position)).ThenInclude(q => q.Options.OrderBy(o => o.Position))
@@ -62,11 +64,12 @@ public class SessionsController(SurveyDbContext db, BrowserIdentity browser) : C
             TempData["Notice"] = "За този въпрос вече е записан отговор.";
             return RedirectToAction(nameof(Participate), new { code });
         }
+        await hub.Clients.Group(session.Id.ToString()).SendAsync("Changed");
         return RedirectToAction(nameof(Participate), new { code });
     }
 
     [HttpGet("/sessions/{id:int}/results")]
-    public async Task<IActionResult> Results(int id)
+    public async Task<IActionResult> Results(int id, bool chartOnly = false)
     {
         var session = await OwnedSessions().AsNoTracking().SingleOrDefaultAsync(s => s.Id == id);
         if (session == null) return NotFound();
@@ -75,7 +78,7 @@ public class SessionsController(SurveyDbContext db, BrowserIdentity browser) : C
             .ToDictionaryAsync(v => v.Option, v => v.Count);
         var results = new SessionResults(session, await LoadSurvey(session.SurveyId), counts);
         Response.Headers.CacheControl = "no-store";
-        return View(results);
+        return chartOnly ? PartialView("_Chart", results) : View(results);
     }
 
     [HttpPost("/sessions/{id:int}/close")]
@@ -84,6 +87,7 @@ public class SessionsController(SurveyDbContext db, BrowserIdentity browser) : C
         if (!await OwnedSessions().AnyAsync(s => s.Id == id)) return NotFound();
         await OwnedSessions().Where(s => s.Id == id && s.IsActive).ExecuteUpdateAsync(
             update => update.SetProperty(s => s.IsActive, false));
+        await hub.Clients.Group(id.ToString()).SendAsync("Changed");
         return RedirectToAction(nameof(Results), new { id });
     }
 }

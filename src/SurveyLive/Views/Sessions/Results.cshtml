@@ -2,4 +2,9 @@
 @{ ViewData["Title"] = "Резултати"; }
 <a class="back" href="/surveys/@Model.Survey.Id">← Към анкетата</a>
 <h1>@Model.Survey.Title</h1>
-<partial name="_Chart" model="Model" />
+<div id="session-results" data-session="@Model.Session.Id"><partial name="_Chart" model="Model" /></div>
+<p class="muted" role="status" id="connection"></p>
+@section Scripts {
+  <script src="~/lib/signalr/signalr.min.js" defer></script>
+  <script src="~/js/results.js" asp-append-version="true" defer></script>
+}
